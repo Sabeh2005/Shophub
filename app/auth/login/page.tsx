@@ -15,25 +15,15 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (res.ok && data.user) {
-        login(form.email, form.password);
-        router.push('/');
-      } else {
-        setError('Invalid email or password. Try admin@shop.com / admin123');
-      }
-    } catch {
-      setError('Something went wrong. Please try again.');
+    const success = login(form.email, form.password);
+    if (success) {
+      router.push('/');
+    } else {
+      setError('Invalid email or password. Try admin@shop.com / admin123');
     }
     setLoading(false);
   };

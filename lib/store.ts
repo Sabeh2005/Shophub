@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { User, CartItem, Order } from './types';
+import { users as seedUsers } from './data';
 
 function getStorage<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
@@ -9,6 +10,15 @@ function getStorage<T>(key: string, fallback: T): T {
     const item = localStorage.getItem(key);
     return item ? JSON.parse(item) : fallback;
   } catch { return fallback; }
+}
+
+function initUsers(): User[] {
+  const stored = getStorage<User[]>('registered_users', []);
+  if (stored.length === 0) {
+    setStorage('registered_users', seedUsers);
+    return seedUsers;
+  }
+  return stored;
 }
 
 function setStorage(key: string, value: unknown) {
@@ -27,7 +37,7 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: getStorage<User | null>('auth_user', null),
-  users: getStorage<User[]>('registered_users', []),
+  users: initUsers(),
   login: (email, password) => {
     const { users } = get();
     const user = users.find(u => u.email === email && u.password === password);
